@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Appointment System</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+            --primary: #4f46e5;       /* Modern Royal Indigo */
+            --primary-hover: #4338ca;
+            --accent: #0ea5e9;        /* Sky Blue highlight */
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 20px;
+            color: var(--text-main);
+        }
+
+        .container { max-width: 960px; margin: auto; }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.9rem;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 6px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 16px;
+            font-size: 1.15rem;
+            color: var(--text-main);
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        button:active { transform: scale(0.99); }
+
+        .cancel-btn {
+            background: #fee2e2;
+            color: var(--danger);
+            padding: 6px 12px;
+            margin: 0;
+            width: auto;
+            font-size: 0.85rem;
+        }
+
+        .cancel-btn:hover {
+            background: var(--danger);
+            color: white;
+            box-shadow: none;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); }
+        th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        tr:hover td { background: #f8fafc; }
+
+        .badge {
+            background: #e0e7ff;
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 650px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🩺 Doctor Appointment Portal</h1>
+        <div class="subtitle">Memory-Efficient Clinic Scheduling System</div>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Book Appointment</h2>
+            <select id="docSelect"></select>
+            <input type="text" id="patientName" placeholder="Patient Name (letters only)" required>
+            <input type="date" id="appDate" required>
+            <input type="time" id="appTime" required>
+            <button onclick="bookAppointment()">Confirm Booking</button>
+        </div>
+
+        <div class="card">
+            <h2>Register New Doctor</h2>
+            <input type="text" id="docName" placeholder="Doctor Name (e.g., Dr. Kavya)" required>
+            <select id="docSpec">
+                <option value="CARDIOLOGY">CARDIOLOGY</option>
+                <option value="DERMATOLOGY">DERMATOLOGY</option>
+                <option value="NEUROLOGY">NEUROLOGY</option>
+                <option value="ORTHOPEDICS">ORTHOPEDICS</option>
+                <option value="GENERAL">GENERAL</option>
+            </select>
+            <button onclick="addDoctor()">Add Doctor</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Scheduled Appointments</h2>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Specialization</th><th>Date & Time</th><th>Action</th></tr>
+            </thead>
+            <tbody id="appTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    async function loadDoctors() {
+        const res = await fetch('/api/doctors');
+        const docs = await res.json();
+        const select = document.getElementById('docSelect');
+        select.innerHTML = docs.map(d => `<option value="${d.id}">${d.name} (${d.spec})</option>`).join('');
+    }
+
+    async function loadAppointments() {
+        const res = await fetch('/api/appointments');
+        const apps = await res.json();
+        const tbody = document.getElementById('appTable');
+        tbody.innerHTML = apps.length ? apps.map(a => `
+            <tr>
+                <td><strong>#${a.id}</strong></td>
+                <td>${a.patient}</td>
+                <td>${a.doctor}</td>
+                <td><span class="badge">${a.spec}</span></td>
+                <td>${a.dateTime}</td>
+                <td><button class="cancel-btn" onclick="cancelApp(${a.id})">Cancel</button></td>
+            </tr>
+        `).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748b;">No appointments scheduled yet.</td></tr>';
+    }
+
+    async function addDoctor() {
+        const name = document.getElementById('docName').value;
+        const spec = document.getElementById('docSpec').value;
+        const res = await fetch('/api/doctors', {
+            method: 'POST',
+            body: new URLSearchParams({ name, spec })
+        });
+        alert(await res.text());
+        document.getElementById('docName').value = '';
+        loadDoctors();
+    }
+
+    async function bookAppointment() {
+        const doctorId = document.getElementById('docSelect').value;
+        const patient = document.getElementById('patientName').value;
+        const date = document.getElementById('appDate').value;
+        const time = document.getElementById('appTime').value;
+        const res = await fetch('/api/appointments', {
+            method: 'POST',
+            body: new URLSearchParams({ doctorId, patient, date, time })
+        });
+        alert(await res.text());
+        loadAppointments();
+    }
+
+    async function cancelApp(id) {
+        await fetch(`/api/appointments?id=${id}`, { method: 'DELETE' });
+        loadAppointments();
+    }
+
+    loadDoctors();
+    loadAppointments();
+</script>
+</body>
+</html>
